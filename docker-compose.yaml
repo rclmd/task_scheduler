@@ -1,0 +1,105 @@
+services:
+  user-db-pg:
+    image: postgres:17
+    container_name: user-db-pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: db_user
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - user_db_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d db_user"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  task-db-mg:
+    image: mongo:8
+    container_name: task-db-mg
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: db_task
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: root
+    ports:
+      - "27017:27017"
+    volumes:
+      - task_db_mg_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    logging:
+      driver: "none"
+
+  user-api:
+    build: ./user
+    container_name: user-api
+    restart: on-failure
+    environment:
+      DB_HOST: user-db-pg
+      DB_PORT: 5432
+      DB_NAME: db_user
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+    ports:
+      - "8080:8080"
+    depends_on:
+      user-db-pg:
+        condition: service_healthy
+
+  task-api:
+    build: ./tsched
+    container_name: task-api
+    restart: on-failure
+    environment:
+      DB_HOST: task-db-mg
+      DB_PORT: 27017
+      DB_NAME: db_task
+      DB_USERNAME: root
+      DB_PASSWORD: root
+    ports:
+      - "8081:8081"
+    depends_on:
+      task-db-mg:
+        condition: service_healthy
+      user-api:
+        condition: service_started
+
+  notify-api:
+    build: ./notify
+    container_name: notify-api
+    ports:
+      - "8082:8082"
+
+  bff-api:
+    build: ./bff
+    container_name: bff-api
+    environment:
+      CLIENT_USER_URL: http://user-api:8080/v1/users
+      CLIENT_TASK_URL: http://task-api:8081/v1/tasks
+      CLIENT_NOTIFY_URL: http://notify-api:8082/v1/notify
+    ports:
+      - "8083:8083"
+    depends_on:
+      user-api:
+        condition: service_started
+      task-api:
+        condition: service_started
+      notify-api:
+        condition: service_started
+
+volumes:
+  user_db_pg_data:
+  task_db_mg_data:
+
+networks:
+  default:
+    driver: bridge

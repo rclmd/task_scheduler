@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: bff
+server:
+  port: 8083
+client:
+  user:
+    url: ${CLIENT_USER_URL:http://localhost:8080/v1/users}
+  task:
+    url: ${CLIENT_TASK_URL:http://localhost:8081/v1/tasks}
+  notify:
+    url: ${CLIENT_NOTIFY_URL:http://localhost:8082/v1/notify}
+cron:
+  email: cron@email.com
+  password: admin123
+  time: 0 0/5 * * * ?

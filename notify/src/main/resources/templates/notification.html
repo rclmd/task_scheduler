@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8">
+    <title>Task Notification</title>
+  </head>
+  <body>
+    <div class="root-block">
+      <header>
+        <h1>Task Notification</h1>
+      </header>
+      <main>
+        <p>Warning: Your task <span th:text="${taskTitle}">Task Title</span> is scheduled for <span th:text="${taskScheduledTime}">Task Scheduled Time</span>.</p>
+        <p>Task Description:</p>
+        <p th:text="${taskDescription}">Task Description</p>
+      </main>
+      <footer>
+        <p>Task Scheduler</p>
+      </footer>
+    </div>
+  </body>
+</html>

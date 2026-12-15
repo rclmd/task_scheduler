@@ -1,0 +1,39 @@
+services:
+  mg_task:
+    image: mongo:8
+    container_name: mg_task
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: db_task
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: root
+    ports:
+      - "27017:27017"
+    volumes:
+      - mg_task_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+  api_task:
+    image: api_task:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: api_task
+    restart: on-failure
+    environment:
+      DB_HOST: mg_task
+      DB_PORT: 27017
+      DB_NAME: db_task
+      DB_USERNAME: root
+      DB_PASSWORD: root
+    ports:
+      - "8081:8081"
+    depends_on:
+      mg_task:
+        condition: service_healthy
+volumes:
+  mg_task_data:

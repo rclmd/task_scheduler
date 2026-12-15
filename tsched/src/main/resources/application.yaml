@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: tsched
+  mongodb:
+    # uri: mongodb://root:root@db:27017/db_tsched?authSource=admin
+    uri: mongodb://${DB_USERNAME:root}:${DB_PASSWORD:root}@${DB_HOST:localhost}:${DB_PORT:27017}/${DB_NAME:db_tsched}?authSource=admin
+server:
+  port: 8081
+clients:
+  user-api:
+    url: http://localhost:8080

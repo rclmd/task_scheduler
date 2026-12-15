@@ -1,0 +1,20 @@
+services:
+  pg_user:
+    image: postgres:17
+    container_name: pg_user
+    restart: no
+    environment:
+      POSTGRES_DB: db_user
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d db_user"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_user_data:/var/lib/postgresql/data
+volumes:
+  pg_user_data:

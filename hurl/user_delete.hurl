@@ -1,0 +1,3 @@
+DELETE http://localhost:8080/v1/users/email2@example.com
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJyY2xtQGVtYWlsLmNvbSIsImlhdCI6MTc5NjA4MTExMiwiZXhwIjoxNzk2MDg0NzEyfQ.P9zb9zyvuVoOu9zK-DLirFPB4nBy-oxI5PRij-nc4Ik
+HTTP 200
