@@ -23,7 +23,7 @@ public class UserMapper {
         .build());
   }
 
-  public UserEntity updateUser(UserEntity userEntity, UserDto userDto) {
+  public UserEntity updateEntity(UserEntity userEntity, UserDto userDto) {
     return(UserEntity.builder()
         .email(userDto.getEmail() != null ? userDto.getEmail() : userEntity.getEmail())
         .password(userDto.getPassword() != null ? userDto.getPassword() : userEntity.getPassword())

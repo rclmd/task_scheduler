@@ -37,10 +37,8 @@ import lombok.RequiredArgsConstructor;
 @Tag(name = "user", description = "User auth, manager")
 @SecurityRequirement(name = SecurityConfig.SECURITY_SCHEME)
 public class UserController {
-  private final UserService           userService;
-  private final ViaCepService         viaCepService;
-  private final JwtTokenService       jwtTokenService;
-  private final AuthenticationManager authenticationManager;
+  private final UserService   userService;
+  private final ViaCepService viaCepService;
 
   //////////////////////////////
   // NOTE: Sign In/Up
@@ -51,8 +49,8 @@ public class UserController {
   @ApiResponse(responseCode = "409", description = "User already exists.")
   @ApiResponse(responseCode = "500", description = "Internal Server Error.")
   public ResponseEntity<UserDto>
-  signUp(@RequestBody UserDto userDto) throws ConflictException {
-    return(ResponseEntity.ok(userService.saveUser(userDto)));
+  signUp(@RequestBody UserDto dto) throws ConflictException {
+    return(ResponseEntity.ok(userService.signUp(dto)));
   }
 
   @PostMapping("/signin")
@@ -60,10 +58,9 @@ public class UserController {
   @ApiResponse(responseCode = "200", description = "User Authenticated.")
   @ApiResponse(responseCode = "401", description = "User Invalid Credentials.")
   @ApiResponse(responseCode = "500", description = "Internal Server Error.")
-  public String
+  public ResponseEntity<String>
   signIn(@RequestBody SignInRequest req) {
-    Authentication auth = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(req.getEmail(), req.getPassword()));
-    return("Bearer " + jwtTokenService.generateToken(auth.getName()));
+    return(ResponseEntity.ok(userService.signIn(req)));
   }
 
   //////////////////////////////
@@ -100,12 +97,12 @@ public class UserController {
   @ApiResponse(responseCode = "500", description = "Internal Server Error.")
   public ResponseEntity<UserDto>
   updateUser(@RequestHeader("Authorization") String token,
-             @RequestBody UserDto userDto) throws ResourceNotFoundException {
-    return(ResponseEntity.ok(userService.updateUser(userDto, token)));
+             @RequestBody UserDto dto) throws ResourceNotFoundException {
+    return(ResponseEntity.ok(userService.updateUser(dto, token)));
   }
 
   //////////////////////////////
-  // NOTE: User Address
+  // NOTE: User Address (Via Cep)
 
   @GetMapping("/address/{cep}")
   public ResponseEntity<ViaCepDto>
