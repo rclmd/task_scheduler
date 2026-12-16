@@ -1,7 +1,7 @@
 services:
-  pg_user:
+  user-db-pg:
     image: postgres:17
-    container_name: pg_user
+    container_name: user-db-pg
     restart: no
     environment:
       POSTGRES_DB: db_user
@@ -15,6 +15,6 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - pg_user_data:/var/lib/postgresql/data
+      - user-db-pg-data:/var/lib/postgresql/data
 volumes:
-  pg_user_data:
+  user-db-pg-data:
