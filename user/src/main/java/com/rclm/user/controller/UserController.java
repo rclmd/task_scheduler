@@ -1,9 +1,6 @@
 package com.rclm.user.controller;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,7 +17,6 @@ import com.rclm.user.dto.UserDto;
 import com.rclm.user.dto.ViaCepDto;
 import com.rclm.user.exception.ConflictException;
 import com.rclm.user.exception.ResourceNotFoundException;
-import com.rclm.user.security.JwtTokenService;
 import com.rclm.user.security.SecurityConfig;
 import com.rclm.user.service.UserService;
 import com.rclm.user.service.ViaCepService;

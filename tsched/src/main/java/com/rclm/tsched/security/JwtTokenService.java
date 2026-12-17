@@ -1,7 +1,9 @@
 package com.rclm.tsched.security;
 
-import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.Date;
+
+import javax.crypto.SecretKey;
 
 import org.springframework.stereotype.Service;
 
@@ -11,7 +13,15 @@ import io.jsonwebtoken.security.Keys;
 
 @Service
 public class JwtTokenService {
-  private final String secretKey = "sua-chave-secreta-super-segura-que-deve-ser-bem-longa";
+  private final String secretKey = "c3VhLWNoYXZlLXNlY3JldGEtc3VwZXItc2VndXJhLXF1ZS1kZXZlLXNlci1iZW0tbG9uZ2E=";
+
+  //////////////////////////////
+  // NOTE: Helper
+
+  private SecretKey
+  getSecretKey() {
+    return(Keys.hmacShaKeyFor(Base64.getDecoder().decode(secretKey)));
+  }
 
   //////////////////////////////
   // NOTE: Token Parsing
@@ -19,10 +29,10 @@ public class JwtTokenService {
   public Claims
   claimsFromToken(String token) {
     return(Jwts.parser()
-        .setSigningKey(Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8)))
+        .verifyWith(getSecretKey())
         .build()
-        .parseClaimsJws(token)
-        .getBody());
+        .parseSignedClaims(token)
+        .getPayload());
   }
 
   public String
